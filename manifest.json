@@ -1,0 +1,35 @@
+{
+  "name": "Bakı Namaz Vaxtları",
+  "short_name": "Namaz",
+  "description": "Bakı şəhəri üçün namaz vaxtları - QMİ standartlarına uyğun",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#0d5c3e",
+  "orientation": "portrait-primary",
+  "lang": "az",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Namaz vaxtları",
+      "short_name": "Vaxtlar",
+      "description": "Bu günün namaz vaxtlarına bax",
+      "url": "./index.html"
+    }
+  ]
+}

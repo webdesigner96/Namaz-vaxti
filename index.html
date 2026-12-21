@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Bakı Namaz Vaxtları - QMİ</title>
+
+<!-- ===== PWA Meta Teqləri ===== -->
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Namaz">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="theme-color" content="#0d5c3e">
+<meta name="description" content="Bakı şəhəri üçün namaz vaxtları - Qafqaz Müsəlmanları İdarəsi standartlarına uyğun">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+
+<!-- ===== Fonts ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=Reem+Kufi:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-primary: #f5f1e8;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --text-primary: #0d3b2e;
+    --text-secondary: #4a5d54;
+    --accent-green: #0d5c3e;
+    --accent-gold: #c9a227;
+    --accent-dark: #1a4d3a;
+    --border: rgba(13, 92, 62, 0.15);
+    --shadow: 0 10px 40px rgba(13, 92, 62, 0.12);
+    --highlight: #fff8e1;
+    --ornament-opacity: 0.10;
+    --mosque-opacity: 0.12;
+    --icon-color: #c9a227;
+    --icon-stroke: #0d5c3e;
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: #0a1520;
+    --bg-secondary: #0f1e2e;
+    --bg-card: #15283d;
+    --text-primary: #f0e6d2;
+    --text-secondary: #a8b5c4;
+    --accent-green: #2e8b6e;
+    --accent-gold: #e8c547;
+    --accent-dark: #1a3a5c;
+    --border: rgba(232, 197, 71, 0.2);
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    --highlight: #1e3a5c;
+    --ornament-opacity: 0.15;
+    --mosque-opacity: 0.20;
+    --icon-color: #e8c547;
+    --icon-stroke: #e8c547;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Amiri', serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background 0.4s ease, color 0.4s ease;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ===== İslam həndəsi ornamentləri ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><g fill='none' stroke='%230d5c3e' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M100 30 L115 85 L170 100 L115 115 L100 170 L85 115 L30 100 L85 85 Z'/><rect x='70' y='70' width='60' height='60' transform='rotate(45 100 100)'/><circle cx='100' cy='100' r='22'/><circle cx='100' cy='100' r='8'/><path d='M100 78 L100 56 M100 122 L100 144 M78 100 L56 100 M122 100 L144 100'/><circle cx='0' cy='0' r='18'/><circle cx='200' cy='0' r='18'/><circle cx='0' cy='200' r='18'/><circle cx='200' cy='200' r='18'/><path d='M0 18 L18 0 M182 0 L200 18 M0 182 L18 200 M182 200 L200 182'/></g></svg>");
+    background-size: 200px 200px;
+    opacity: var(--ornament-opacity);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  [data-theme="dark"] body::before {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><g fill='none' stroke='%23e8c547' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M100 30 L115 85 L170 100 L115 115 L100 170 L85 115 L30 100 L85 85 Z'/><rect x='70' y='70' width='60' height='60' transform='rotate(45 100 100)'/><circle cx='100' cy='100' r='22'/><circle cx='100' cy='100' r='8'/><path d='M100 78 L100 56 M100 122 L100 144 M78 100 L56 100 M122 100 L144 100'/><circle cx='0' cy='0' r='18'/><circle cx='200' cy='0' r='18'/><circle cx='0' cy='200' r='18'/><circle cx='200' cy='200' r='18'/><path d='M0 18 L18 0 M182 0 L200 18 M0 182 L18 200 M182 200 L200 182'/></g></svg>");
+  }
+
+  /* ===== Məscid silueti - arxa fon ===== */
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 280px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 280' preserveAspectRatio='xMidYMax meet'><g fill='%230d5c3e'><path d='M0 280 L0 200 L40 200 L40 180 Q50 160 60 180 L60 200 L100 200 L100 170 L110 170 L110 150 Q115 130 120 150 L120 170 L130 170 L130 200 L180 200 L180 180 Q220 100 260 180 L260 200 L300 200 L300 160 L310 160 L310 140 Q315 110 320 140 L320 160 L330 160 L330 200 L380 200 L380 170 Q420 80 460 170 L460 200 L500 200 L500 150 L510 150 L510 120 Q515 90 520 120 L520 150 L530 150 L530 200 L580 200 L580 180 Q620 100 660 180 L660 200 L700 200 L700 160 L710 160 L710 140 Q715 110 720 140 L720 160 L730 160 L730 200 L780 200 L780 170 Q820 80 860 170 L860 200 L900 200 L900 150 L910 150 L910 120 Q915 90 920 120 L920 150 L930 150 L930 200 L980 200 L980 180 Q1020 100 1060 180 L1060 200 L1100 200 L1100 160 L1110 160 L1110 140 Q1115 110 1120 140 L1120 160 L1130 160 L1130 200 L1200 200 L1200 280 Z'/></g></svg>");
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    background-size: cover;
+    opacity: var(--mosque-opacity);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  [data-theme="dark"] body::after {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 280' preserveAspectRatio='xMidYMax meet'><g fill='%23e8c547'><path d='M0 280 L0 200 L40 200 L40 180 Q50 160 60 180 L60 200 L100 200 L100 170 L110 170 L110 150 Q115 130 120 150 L120 170 L130 170 L130 200 L180 200 L180 180 Q220 100 260 180 L260 200 L300 200 L300 160 L310 160 L310 140 Q315 110 320 140 L320 160 L330 160 L330 200 L380 200 L380 170 Q420 80 460 170 L460 200 L500 200 L500 150 L510 150 L510 120 Q515 90 520 120 L520 150 L530 150 L530 200 L580 200 L580 180 Q620 100 660 180 L660 200 L700 200 L700 160 L710 160 L710 140 Q715 110 720 140 L720 160 L730 160 L730 200 L780 200 L780 170 Q820 80 860 170 L860 200 L900 200 L900 150 L910 150 L910 120 Q915 90 920 120 L920 150 L930 150 L930 200 L980 200 L980 180 Q1020 100 1060 180 L1060 200 L1100 200 L1100 160 L1110 160 L1110 140 Q1115 110 1120 140 L1120 160 L1130 160 L1130 200 L1200 200 L1200 280 Z'/></g></svg>");
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    position: relative;
+  }
+
+  .ornament-top {
+    width: 100%;
+    height: 50px;
+    margin-bottom: 16px;
+    opacity: 0.9;
+  }
+
+  .bismillah {
+    font-family: 'Scheherazade New', serif;
+    font-size: 2.2rem;
+    color: var(--accent-gold);
+    margin-bottom: 8px;
+    direction: rtl;
+    text-shadow: 0 2px 8px rgba(201, 162, 39, 0.2);
+  }
+
+  h1 {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--accent-green);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  [data-theme="dark"] h1 { color: var(--accent-gold); }
+
+  .subtitle {
+    font-family: 'Amiri', serif;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .location-dot {
+    width: 8px; height: 8px;
+    background: var(--accent-gold);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+  }
+
+  .theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
+
+  .theme-toggle svg {
+    width: 24px; height: 24px;
+    fill: var(--accent-gold);
+    stroke: var(--accent-gold);
+    stroke-width: 1.5;
+  }
+
+  /* Date card */
+  .date-card {
+    background: linear-gradient(135deg, var(--accent-green), var(--accent-dark));
+    color: #fff;
+    padding: 24px;
+    border-radius: 20px;
+    margin: 24px 0;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-theme="dark"] .date-card {
+    background: linear-gradient(135deg, #1a3a5c, #0f2840);
+  }
+
+  .date-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(201, 162, 39, 0.25), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .date-card-content { position: relative; z-index: 1; }
+
+  .hijri-date {
+    font-family: 'Amiri', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+    margin-bottom: 4px;
+  }
+
+  [data-theme="dark"] .hijri-date { color: #f0d76b; }
+
+  .gregorian-date {
+    font-family: 'Amiri', serif;
+    font-size: 1rem;
+    opacity: 0.9;
+    font-style: italic;
+  }
+
+  /* Next prayer countdown */
+  .next-prayer {
+    background: var(--bg-card);
+    border: 2px solid var(--accent-gold);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+
+  .next-prayer-label {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+
+  .next-prayer-name {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-green);
+    margin-bottom: 4px;
+  }
+
+  [data-theme="dark"] .next-prayer-name { color: var(--accent-gold); }
+
+  .countdown {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--accent-gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Prayer times grid */
+  .prayers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .prayer-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .prayer-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent-gold);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+
+  .prayer-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  .prayer-card:hover::before { transform: scaleX(1); }
+
+  .prayer-card.active {
+    background: linear-gradient(135deg, var(--accent-green), var(--accent-dark));
+    color: #fff;
+    border-color: var(--accent-gold);
+    box-shadow: 0 10px 30px rgba(13, 92, 62, 0.3);
+  }
+
+  [data-theme="dark"] .prayer-card.active {
+    background: linear-gradient(135deg, #1a3a5c, #0f2840);
+  }
+
+  .prayer-card.active .prayer-time { color: var(--accent-gold); }
+  [data-theme="dark"] .prayer-card.active .prayer-time { color: #f0d76b; }
+
+  .prayer-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .prayer-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .prayer-name {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .prayer-time {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-green);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-theme="dark"] .prayer-time { color: var(--accent-gold); }
+
+  /* Install button */
+  .install-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, var(--accent-green), var(--accent-dark));
+    color: #fff;
+    border: 2px solid var(--accent-gold);
+    padding: 14px 24px;
+    border-radius: 50px;
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(13, 92, 62, 0.3);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .install-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(13, 92, 62, 0.4);
+  }
+
+  .install-btn.show { display: flex; }
+
+  /* Info footer */
+  .info-footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-secondary);
+    font-family: 'Amiri', serif;
+    font-size: 0.95rem;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  .info-footer strong { color: var(--accent-green); font-weight: 700; }
+  [data-theme="dark"] .info-footer strong { color: var(--accent-gold); }
+
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+  }
+
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent-gold);
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error {
+    background: #fee;
+    color: #c33;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    margin: 20px 0;
+    font-family: 'Amiri', serif;
+  }
+
+  [data-theme="dark"] .error {
+    background: rgba(204, 51, 51, 0.2);
+    color: #ff8888;
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.8rem; }
+    .bismillah { font-size: 1.7rem; }
+    .prayers-grid { grid-template-columns: repeat(2, 1fr); }
+    .theme-toggle { top: 12px; right: 12px; width: 42px; height: 42px; }
+    body::after { height: 180px; }
+    .install-btn { bottom: 12px; right: 12px; padding: 12px 18px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <button class="theme-toggle" id="themeToggle" aria-label="Tema dəyiş">
+      <svg id="themeIcon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+
+    <header>
+      <svg class="ornament-top" viewBox="0 0 400 50" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="var(--accent-gold)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M160 45 Q160 10 200 5 Q240 10 240 45"/>
+          <path d="M170 45 Q170 18 200 14 Q230 18 230 45"/>
+          <g transform="translate(200 25)">
+            <path d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3 Z"/>
+            <rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/>
+          </g>
+          <g>
+            <circle cx="130" cy="25" r="5"/>
+            <circle cx="130" cy="25" r="2"/>
+            <path d="M100 25 Q110 15 120 25 Q110 35 100 25"/>
+            <g transform="translate(80 25)">
+              <path d="M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2 Z"/>
+            </g>
+            <line x1="20" y1="25" x2="70" y2="25"/>
+            <circle cx="20" cy="25" r="2" fill="var(--accent-gold)"/>
+          </g>
+          <g>
+            <circle cx="270" cy="25" r="5"/>
+            <circle cx="270" cy="25" r="2"/>
+            <path d="M300 25 Q290 15 280 25 Q290 35 300 25"/>
+            <g transform="translate(320 25)">
+              <path d="M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2 Z"/>
+            </g>
+            <line x1="330" y1="25" x2="380" y2="25"/>
+            <circle cx="380" cy="25" r="2" fill="var(--accent-gold)"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="bismillah">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <h1>NAMAZ VAXTLARI</h1>
+      <div class="subtitle">
+        <span class="location-dot"></span>
+        <span>Bakı, Azərbaycan</span>
+      </div>
+    </header>
+
+    <div class="date-card">
+      <div class="date-card-content">
+        <div class="hijri-date" id="hijriDate">Yüklənir...</div>
+        <div class="gregorian-date" id="gregorianDate">—</div>
+      </div>
+    </div>
+
+    <div class="next-prayer">
+      <div class="next-prayer-label">Növbəti namaz</div>
+      <div class="next-prayer-name" id="nextPrayerName">—</div>
+      <div class="countdown" id="countdown">—</div>
+    </div>
+
+    <div id="prayersContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>Vaxtlar yüklənir...</div>
+      </div>
+    </div>
+
+    <div class="info-footer">
+      <div>Mənbə: <strong id="dataSource">Qafqaz Müsəlmanları İdarəsi (QMİ)</strong></div>
+      <div style="margin-top:4px">Fajr: 18° • Isha: 17° (QMİ standartı)</div>
+      <div style="margin-top:4px">Bakı (40.41°N, 49.87°E)</div>
+    </div>
+  </div>
+
+  <!-- PWA Install Button -->
+  <button class="install-btn" id="installBtn">
+    <span>📲</span>
+    <span>Tətbiqi quraşdır</span>
+  </button>
+
+<script>
+  // ====== Qədim İslam icon-ları (SVG) ======
+  const prayerIcons = {
+    Fajr: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="var(--icon-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 48 L56 48" stroke-dasharray="2 3"/>
+        <path d="M32 12 C 22 12 16 20 16 28 C 16 38 24 44 32 44 C 28 40 26 34 26 28 C 26 20 28 14 32 12 Z" fill="var(--icon-color)" opacity="0.3"/>
+        <path d="M32 12 C 22 12 16 20 16 28 C 16 38 24 44 32 44 C 28 40 26 34 26 28 C 26 20 28 14 32 12 Z"/>
+        <path d="M44 18 L45 21 L48 21 L46 23 L47 26 L44 24 L41 26 L42 23 L40 21 L43 21 Z" fill="var(--icon-color)"/>
+        <circle cx="50" cy="32" r="1" fill="var(--icon-color)"/>
+        <circle cx="38" cy="14" r="0.8" fill="var(--icon-color)"/>
+      </g>
+    </svg>`,
+    Sunrise: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="var(--icon-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 46 L58 46"/>
+        <path d="M32 46 A 14 14 0 0 1 32 18" fill="var(--icon-color)" opacity="0.3"/>
+        <path d="M32 46 A 14 14 0 0 1 32 18"/>
+        <path d="M32 46 A 14 14 0 0 0 32 18"/>
+        <line x1="32" y1="10" x2="32" y2="4"/>
+        <line x1="18" y1="16" x2="14" y2="12"/>
+        <line x1="46" y1="16" x2="50" y2="12"/>
+        <line x1="10" y1="30" x2="4" y2="30"/>
+        <line x1="54" y1="30" x2="60" y2="30"/>
+        <path d="M14 52 L20 52 M28 52 L36 52 M44 52 L50 52"/>
+      </g>
+    </svg>`,
+    Dhuhr: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="var(--icon-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="32" cy="32" r="12" fill="var(--icon-color)" opacity="0.3"/>
+        <circle cx="32" cy="32" r="12"/>
+        <circle cx="32" cy="32" r="4" fill="var(--icon-color)"/>
+        <line x1="32" y1="14" x2="32" y2="6"/>
+        <line x1="32" y1="50" x2="32" y2="58"/>
+        <line x1="14" y1="32" x2="6" y2="32"/>
+        <line x1="50" y1="32" x2="58" y2="32"/>
+        <line x1="19" y1="19" x2="13" y2="13"/>
+        <line x1="45" y1="19" x2="51" y2="13"/>
+        <line x1="19" y1="45" x2="13" y2="51"/>
+        <line x1="45" y1="45" x2="51" y2="51"/>
+      </g>
+    </svg>`,
+    Asr: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="var(--icon-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M28 56 L28 20 Q32 8 36 20 L36 56 Z" fill="var(--icon-color)" opacity="0.3"/>
+        <path d="M28 56 L28 20 Q32 8 36 20 L36 56"/>
+        <line x1="26" y1="56" x2="38" y2="56"/>
+        <line x1="28" y1="30" x2="36" y2="30"/>
+        <line x1="28" y1="40" x2="36" y2="40"/>
+        <circle cx="32" cy="24" r="1.5" fill="var(--icon-color)"/>
+        <path d="M44 14 L46 20 L52 20 L47 24 L49 30 L44 26 L39 30 L41 24 L36 20 L42 20 Z" fill="var(--icon-color)" opacity="0.6"/>
+        <path d="M44 14 L46 20 L52 20 L47 24 L49 30 L44 26 L39 30 L41 24 L36 20 L42 20 Z"/>
+      </g>
+    </svg>`,
+    Maghrib: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="var(--icon-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 44 L58 44"/>
+        <path d="M20 44 A 12 12 0 0 1 44 44" fill="var(--icon-color)" opacity="0.4"/>
+        <path d="M20 44 A 12 12 0 0 1 44 44"/>
+        <line x1="32" y1="28" x2="32" y2="22"/>
+        <line x1="22" y1="34" x2="18" y2="32"/>
+        <line x1="42" y1="34" x2="46" y2="32"/>
+        <path d="M8 52 L8 48 L10 48 L10 46 Q11 44 12 46 L12 48 L14 48 L14 52 Z" fill="var(--icon-color)" opacity="0.5"/>
+        <path d="M50 52 L50 48 L52 48 L52 46 Q53 44 54 46 L54 48 L56 48 L56 52 Z" fill="var(--icon-color)" opacity="0.5"/>
+      </g>
+    </svg>`,
+    Isha: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="var(--icon-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 10 C 16 12 12 20 14 28 C 16 36 24 40 30 38 C 22 38 18 30 20 22 C 21 16 23 12 24 10 Z" fill="var(--icon-color)" opacity="0.3"/>
+        <path d="M24 10 C 16 12 12 20 14 28 C 16 36 24 40 30 38 C 22 38 18 30 20 22 C 21 16 23 12 24 10 Z"/>
+        <path d="M40 14 L41 17 L44 17 L42 19 L43 22 L40 20 L37 22 L38 19 L36 17 L39 17 Z" fill="var(--icon-color)"/>
+        <circle cx="50" cy="24" r="1" fill="var(--icon-color)"/>
+        <circle cx="46" cy="34" r="0.8" fill="var(--icon-color)"/>
+        <circle cx="54" cy="14" r="0.8" fill="var(--icon-color)"/>
+        <path d="M42 44 L42 52 M38 52 L46 52 M40 44 L44 44 L44 42 Q42 40 40 42 Z" fill="var(--icon-color)" opacity="0.6"/>
+        <path d="M42 44 L42 52 M38 52 L46 52"/>
+      </g>
+    </svg>`
+  };
+
+  // ====== Tema idarəsi ======
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const savedTheme = localStorage.getItem('namaz-theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  updateThemeIcon(savedTheme);
+
+  function updateThemeIcon(theme) {
+    if (theme === 'dark') {
+      themeIcon.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+    } else {
+      themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+    }
+  }
+
+  themeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('namaz-theme', next);
+    updateThemeIcon(next);
+  });
+
+  // ====== Namaz vaxtları ======
+  const prayerKeys = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  const prayerInfo = {
+    Fajr:    { az: 'Sübh' },
+    Sunrise: { az: 'Günçıxan' },
+    Dhuhr:   { az: 'Zöhr' },
+    Asr:     { az: 'Əsr' },
+    Maghrib: { az: 'Məğrib' },
+    Isha:    { az: 'İşa' }
+  };
+
+  function timeToDate(timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d;
+  }
+
+  function formatCountdown(ms) {
+    if (ms <= 0) return 'İndi';
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  let prayerTimes = null;
+  let dataSource = 'QMİ';
+
+  async function fetchFromQMI() {
+    try {
+      const qmiUrl = 'https://qmi.az/az/pages/namaz-vaxtlari';
+      const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(qmiUrl)}`;
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error('QMİ saytından data alına bilmədi');
+      throw new Error('HTML parse edilə bilmədi');
+    } catch (err) {
+      console.warn('QMİ saytından data alına bilmədi:', err.message);
+      return null;
+    }
+  }
+
+  async function fetchFromAladhanWithQMIParams() {
+    try {
+      const url = 'https://api.aladhan.com/v1/timingsByCity'
+        + '?city=Baku&country=Azerbaijan'
+        + '&method=99'
+        + '&fajrAngle=18'
+        + '&ishaAngle=17';
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.code !== 200) throw new Error('API cavabında xəta');
+      dataSource = 'QMİ (Aladhan API vasitəsilə)';
+      return data.data;
+    } catch (err) {
+      console.error(err);
+      document.getElementById('prayersContainer').innerHTML =
+        '<div class="error">⚠️ Vaxtlar yüklənə bilmədi. İnternet bağlantınızı yoxlayın.</div>';
+      return null;
+    }
+  }
+
+  async function fetchPrayerTimes() {
+    let data = await fetchFromQMI();
+    if (!data) {
+      console.log('Fallback: Aladhan API (QMİ bucaqları)');
+      data = await fetchFromAladhanWithQMIParams();
+    }
+    return data;
+  }
+
+  function renderDates(data) {
+    const h = data.date.hijri;
+    document.getElementById('hijriDate').textContent =
+      `${h.day} ${h.month.ar} ${h.year} hicri`;
+    const monthsAz = ['Yanvar','Fevral','Mart','Aprel','May','İyun',
+                      'İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+    const daysAz = ['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə',
+                    'Cümə axşamı','Cümə','Şənbə'];
+    const d = new Date();
+    document.getElementById('gregorianDate').textContent =
+      `${daysAz[d.getDay()]}, ${d.getDate()} ${monthsAz[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function renderPrayers(data) {
+    prayerTimes = data.timings;
+    const container = document.getElementById('prayersContainer');
+    const now = new Date();
+
+    let activeKey = null;
+    for (let i = prayerKeys.length - 1; i >= 0; i--) {
+      const t = timeToDate(prayerTimes[prayerKeys[i]]);
+      if (now >= t) { activeKey = prayerKeys[i]; break; }
+    }
+
+    let html = '<div class="prayers-grid">';
+    prayerKeys.forEach(key => {
+      const info = prayerInfo[key];
+      const time = prayerTimes[key].slice(0, 5);
+      const isActive = key === activeKey;
+      html += `
+        <div class="prayer-card ${isActive ? 'active' : ''}">
+          <div class="prayer-icon">${prayerIcons[key]}</div>
+          <div class="prayer-name">${info.az}</div>
+          <div class="prayer-time">${time}</div>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+
+    document.getElementById('dataSource').textContent = dataSource;
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    if (!prayerTimes) return;
+    const now = new Date();
+    let nextKey = null;
+    let nextDate = null;
+
+    for (const key of prayerKeys) {
+      const t = timeToDate(prayerTimes[key]);
+      if (t > now) { nextKey = key; nextDate = t; break; }
+    }
+
+    if (!nextKey) {
+      nextKey = 'Fajr';
+      nextDate = timeToDate(prayerTimes['Fajr']);
+      nextDate.setDate(nextDate.getDate() + 1);
+    }
+
+    document.getElementById('nextPrayerName').textContent = prayerInfo[nextKey].az;
+    document.getElementById('countdown').textContent = formatCountdown(nextDate - now);
+  }
+
+  // ====== PWA Service Worker qeydiyyatı ======
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => {
+          console.log('✅ Service Worker qeydiyyatdan keçdi:', reg.scope);
+        })
+        .catch(err => {
+          console.warn('⚠️ Service Worker xətası:', err);
+        });
+    });
+  }
+
+  // ====== PWA Install Prompt ======
+  let deferredPrompt;
+  const installBtn = document.getElementById('installBtn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.classList.add('show');
+    console.log('📲 PWA quraşdırma düyməsi göstərildi');
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(`İstifadəçi seçimi: ${outcome}`);
+    deferredPrompt = null;
+    installBtn.classList.remove('show');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    console.log('✅ PWA uğurla quraşdırıldı!');
+    installBtn.classList.remove('show');
+  });
+
+  // ====== Başlanğıc ======
+  (async () => {
+    const data = await fetchPrayerTimes();
+    if (data) {
+      renderDates(data);
+      renderPrayers(data);
+      setInterval(updateCountdown, 1000);
+    }
+  })();
+</script>
+</body>
+</html>

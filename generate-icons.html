@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Icon Generator</title>
+</head>
+<body>
+  <h2>Icon yaratmaq üçün aşağıdakı düymələrə basın</h2>
+  <canvas id="canvas" width="512" height="512" style="border:1px solid #ccc;"></canvas>
+  <br><br>
+  <button onclick="generateIcon(192)">192x192 yüklə</button>
+  <button onclick="generateIcon(512)">512x512 yüklə</button>
+
+  <script>
+    function generateIcon(size) {
+      const canvas = document.getElementById('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Arxa fon - yaşıl gradient
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#0d5c3e');
+      gradient.addColorStop(1, '#1a4d3a');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Məscid silueti
+      ctx.fillStyle = '#c9a227';
+      const scale = size / 512;
+      
+      // Günbəz
+      ctx.beginPath();
+      ctx.arc(256 * scale, 200 * scale, 80 * scale, Math.PI, 0);
+      ctx.fill();
+
+      // Minarələr
+      ctx.fillRect(120 * scale, 180 * scale, 30 * scale, 200 * scale);
+      ctx.fillRect(362 * scale, 180 * scale, 30 * scale, 200 * scale);
+
+      // Hilal
+      ctx.beginPath();
+      ctx.arc(256 * scale, 120 * scale, 40 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0d5c3e';
+      ctx.beginPath();
+      ctx.arc(270 * scale, 120 * scale, 35 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Yüklə
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `icon-${size}.png`;
+        a.click();
+      });
+    }
+  </script>
+</body>
+</html>
